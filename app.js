@@ -62,7 +62,7 @@ function close_(){$('dialog').close()}
 document.addEventListener('click',function(ev_){var b=ev_.target.closest('button');if(!b){if(ev_.target===$('dialog'))close_();return}if(!D)return;var d=b.dataset,top=0;
  if('x'in d)return close_();if(d.i)return sheet(find(d.i));if(b.id==='bl')return region();if(b.classList.contains('kid'))return kid();
  if(d.fav){var n=fav.indexOf(d.fav);n<0?fav.push(d.fav):fav.splice(n,1);b.textContent=n<0?'♥ 찜함':'♡ 찜';save();return draw()}
- if(d.share){var i=find(d.share),u=location.origin+location.pathname+'#i='+i.id;if(navigator.share)navigator.share({title:i.n,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent='링크 복사됨'});return}
+ if(d.share){var i=find(d.share),u=i.t==='cafe'?location.origin+'/cafe/'+i.id+'/':location.origin+location.pathname+'#i='+i.id;if(navigator.share)navigator.share({title:i.n,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent='링크 복사됨'});return}
  if('gu'in d){S.gu=d.gu;S.near=0;close_();top=1}else if('by'in d){S.by=+d.by;close_()}else if('day'in d)S.day=d.day;else if(d.cat){S.cat=d.cat;S.more=0;top=1}else if(d.tab){S.tab=d.tab;top=1}else if('more'in d)S.more=(S.more||12)+18;
  else if('reset'in d){S.day='';S.cat='all';S.free=S.io=S.by=0}
  else if(d.t==='near'){if(S.near)S.near=0;else{if(!navigator.geolocation)return;b.textContent='위치 찾는 중';navigator.geolocation.getCurrentPosition(function(p){pos=[p.coords.latitude,p.coords.longitude];S.near=1;b.textContent='내 주변';draw()},function(){b.textContent='위치를 켜 주세요'},{timeout:10000});return}}
