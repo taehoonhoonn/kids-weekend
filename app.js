@@ -5,7 +5,7 @@ try{var v=JSON.parse(localStorage.getItem('st')||'{}');if(!S.gu&&v.gu)S.gu=v.gu;
 function save(){try{localStorage.setItem('st',JSON.stringify({gu:S.gu,by:S.by}));localStorage.setItem('fav',JSON.stringify(fav))}catch(e){}}
 function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function sum(d){return d&&d.rounds?d.rounds.reduce(function(a,b){return a+b},0):0}
-function open_(i){return['토','일'].filter(function(d){return(!S.day||S.day===d)&&i.seats&&sum(i.seats[d])>0})}
+function open_(i){return['토','일'].filter(function(d){return(!S.day||S.day===d)&&!past(d)&&i.seats&&sum(i.seats[d])>0})}
 function ageOk(i){if(!S.by)return true;if(i.born)return S.by>=i.born[0]&&S.by<=i.born[1];if(!i.a)return true;var y=+D.weekend[0].slice(0,4),lo=Math.max(0,(y-S.by)*12-1),hi=(y-S.by)*12+11;return hi>=i.a[0]&&(i.a[1]==null||lo<i.a[1])}
 function ok(i,noCat){
  if(!noCat&&S.cat!=='all'&&(S.cat==='signup'?i.t!=='signup':S.cat==='cafe'?i.t!=='cafe':(i.t!=='event'||i.c!==S.cat)))return false;
@@ -40,11 +40,11 @@ function home(){var L=D.items.filter(function(i){return ok(i)}),h='',t=S.gu||'�
  if(fr)h+='<a class="fr" href="/free/">🏛️ 서울 무료 실내 행사 '+fr+'개 모아 보기<span>›</span></a>';
  if(e.length)h+='<h2>이번 주말 갈 만한 곳 '+e.length+'</h2><p class="hint">'+(S.near?'내 위치에서 가까운 순이에요':S.gu?E(t)+'에서 가까운 순이에요':'운영 요일이 확인된 곳부터 보여드려요')+'</p><div class="grid">'+e.slice(0,S.more||12).map(ev).join('')+'</div>'+(e.length>(S.more||12)?'<div class="none" style="padding:0;background:none"><button data-more>더 보기</button></div>':'');
  if(u.length)h+='<h2>미리 신청하세요<button data-cat="signup">전체 보기</button></h2>'+u.slice(0,6).map(su).join('');return h}
-function draw(){var m=$('#list'),h;$('#map').hidden=S.tab!=='map';$('.old').hidden=!(new Date()>new Date(D.weekend[1]+'T23:59:59+09:00'));
+function draw(){var m=$('#list'),h;if(S.day&&past(S.day))S.day='';$('#map').hidden=S.tab!=='map';$('.old').hidden=!(new Date()>new Date(D.weekend[1]+'T23:59:59+09:00'));
  if(S.tab==='fav'){var L=D.items.filter(function(i){return fav.indexOf(i.id)>=0});h=L.length?'<h2>찜한 곳 '+L.length+'</h2>'+['cafe','event','signup'].map(function(t){return wrap(L.filter(function(i){return i.t===t}))}).join(''):'<div class="none">아직 찜한 곳이 없어요.<br>마음에 드는 곳을 열어 찜을 눌러 보세요.</div>'}
  else if(S.tab==='map'){h='';pins()}else h=home();m.innerHTML=h;
  $('#loc').textContent=S.near?'내 주변':S.gu||'서울 전체';var k=$('.kid');k.classList.toggle('on',!!S.by);$('#kid').textContent=S.by?S.by+'년생':'아이 나이';
- document.querySelectorAll('[data-day]').forEach(function(b){b.setAttribute('aria-pressed',S.day===b.dataset.day)});document.querySelectorAll('.cats [data-cat]').forEach(function(b){b.setAttribute('aria-pressed',S.cat===b.dataset.cat)});
+ document.querySelectorAll('[data-day]').forEach(function(b){b.setAttribute('aria-pressed',S.day===b.dataset.day);b.disabled=!!b.dataset.day&&past(b.dataset.day)});document.querySelectorAll('.cats [data-cat]').forEach(function(b){b.setAttribute('aria-pressed',S.cat===b.dataset.cat)});
  ['free','io','near'].forEach(function(x){$('[data-t='+x+']').setAttribute('aria-pressed',!!S[x])});document.querySelectorAll('nav button').forEach(function(b){b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  $('.cats').hidden=S.tab==='fav';$('.tog').hidden=S.tab==='fav'}
 function pins(){var go=function(){if(!map){map=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map)}
