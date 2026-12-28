@@ -39,7 +39,8 @@ function home(){var L=D.items.filter(function(i){return ok(i)}),h='',t=S.gu||'�
  if(c.length)h+='<h2>자리 남은 키즈카페<button data-cat="cafe">전체 보기</button></h2><p class="hint">'+E(D.seatsAt)+' 기준'+(S.near?' · 내 위치에서 가까운 순':S.gu?' · '+E(t)+'에서 가까운 순':'')+'</p><div class="row">'+c.slice(0,12).map(cafe).join('')+'</div>';
  var fr=D.items.filter(function(i){return i.t==='event'&&i.f===true&&i.io==='실내'}).length;/* seo.py 의 /free/ 와 같은 조건(서울 전체), 0이면 그 페이지는 비어 있으므로 숨김 */
  if(fr)h+='<a class="fr" href="/free/">🏛️ 서울 무료 실내 행사 '+fr+'개 모아 보기<span>›</span></a>';
- if(e.length)h+='<h2>이번 주말 갈 만한 곳 '+e.length+'</h2><p class="hint">'+(S.near?'내 위치에서 가까운 순이에요':S.gu?E(t)+'에서 가까운 순이에요':'운영 요일이 확인된 곳부터 보여드려요')+'</p><div class="grid">'+e.slice(0,S.more||12).map(ev).join('')+'</div>'+(e.length>(S.more||12)?'<div class="none" style="padding:0;background:none"><button data-more>더 보기</button></div>':'');
+ var eg=e.filter(gone).length;/* 운영 요일이 모두 지난 행사는 숫자에서 빼고 맨 아래에 둠 */
+ if(e.length)h+='<h2>이번 주말 갈 만한 곳 '+(e.length-eg)+'</h2><p class="hint">'+(S.near?'내 위치에서 가까운 순이에요':S.gu?E(t)+'에서 가까운 순이에요':'운영 요일이 확인된 곳부터 보여드려요')+(eg?' · 이번 주 운영이 끝난 '+eg+'곳은 맨 아래에 있어요':'')+'</p><div class="grid">'+e.slice(0,S.more||12).map(ev).join('')+'</div>'+(e.length>(S.more||12)?'<div class="none" style="padding:0;background:none"><button data-more>더 보기</button></div>':'');
  if(u.length)h+='<h2>미리 신청하세요<button data-cat="signup">전체 보기</button></h2>'+u.slice(0,6).map(su).join('');return h}
 function draw(){var m=$('#list'),h;if(S.day&&past(S.day))S.day='';$('#map').hidden=S.tab!=='map';$('.old').hidden=!(new Date()>new Date(D.weekend[1]+'T23:59:59+09:00'));
  if(S.tab==='fav'){var L=D.items.filter(function(i){return fav.indexOf(i.id)>=0});h=L.length?'<h2>찜한 곳 '+L.length+'</h2>'+['cafe','event','signup'].map(function(t){return wrap(L.filter(function(i){return i.t===t}))}).join(''):'<div class="none">아직 찜한 곳이 없어요.<br>마음에 드는 곳을 열어 찜을 눌러 보세요.</div>'}
@@ -49,7 +50,7 @@ function draw(){var m=$('#list'),h;if(S.day&&past(S.day))S.day='';$('#map').hidd
  ['free','io','near'].forEach(function(x){$('[data-t='+x+']').setAttribute('aria-pressed',!!S[x])});document.querySelectorAll('nav button').forEach(function(b){b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  $('.cats').hidden=S.tab==='fav';$('.tog').hidden=S.tab==='fav'}
 function pins(){var go=function(){if(!map){map=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map)}
- layer.clearLayers();var A=D.items.filter(function(i){return i.g&&i.t!=='signup'&&ok(i)});A.forEach(function(i){var c=C[i.t==='cafe'?'cafe':i.c]||C['체험'];L.marker(i.g,{title:i.n,alt:i.n,icon:L.divIcon({className:'pin'+(i.t==='cafe'&&open_(i).length?' y':''),html:c[0],iconSize:[34,34]})}).on('click',function(){sheet(i)}).addTo(layer)});
+ layer.clearLayers();var A=D.items.filter(function(i){return i.g&&i.t!=='signup'&&ok(i)});A.forEach(function(i){var c=C[i.t==='cafe'?'cafe':i.c]||C['체험'];L.marker(i.g,{title:i.n,alt:i.n,icon:L.divIcon({className:'pin'+(i.t==='cafe'&&open_(i).length?' y':'')+(gone(i)?' gone':''),html:c[0],iconSize:[34,34]})}).on('click',function(){sheet(i)}).addTo(layer)});
  var c=ctr();map.invalidateSize();map.setView(c||[37.5505,126.99],c?13:11)};
  if(window.L)return setTimeout(go,0);var l=document.createElement('link');l.rel='stylesheet';l.href=ROOT+'vendor/leaflet.css';document.head.appendChild(l);var s=document.createElement('script');s.src=ROOT+'vendor/leaflet.js';s.onload=go;document.head.appendChild(s)}
 function dlg(h){var d=$('dialog');d.innerHTML='<button class="x" data-x aria-label="닫기">✕</button>'+h;if(!d.open)d.showModal();d.scrollTop=0}
