@@ -38,7 +38,8 @@ function home(){var L=D.items.filter(function(i){return ok(i)}),h='',t=S.gu||'�
  if(!c.length&&!e.length&&!u.length)return NONE;
  if(c.length)h+='<h2>자리 남은 키즈카페<button data-cat="cafe">전체 보기</button></h2><p class="hint">'+E(D.seatsAt)+' 기준'+(S.near?' · 내 위치에서 가까운 순':S.gu?' · '+E(t)+'에서 가까운 순':'')+'</p><div class="row">'+c.slice(0,12).map(cafe).join('')+'</div>';
  var fr=D.items.filter(function(i){return i.t==='event'&&i.f===true&&i.io==='실내'}).length;/* seo.py 의 /free/ 와 같은 조건(서울 전체), 0이면 그 페이지는 비어 있으므로 숨김 */
- if(fr)h+='<a class="fr" href="/free/">🏛️ 서울 무료 실내 행사 '+fr+'개 모아 보기<span>›</span></a>';
+ var fg=S.gu&&D.slug&&D.slug[S.gu]?D.items.filter(function(i){return i.t==='event'&&i.f===true&&i.io==='실내'&&i.gu===S.gu}).length:0;/* 고른 구에 있으면 /free/ 의 그 구 제목으로 바로 */
+ if(fr)h+='<a class="fr" href="/free/'+(fg?'#'+D.slug[S.gu]:'')+'">🏛️ 서울 무료 실내 행사 '+fr+'개 모아 보기'+(fg?' ('+E(S.gu)+' '+fg+'개)':'')+'<span>›</span></a>';
  var eg=e.filter(gone).length;/* 운영 요일이 모두 지난 행사는 숫자에서 빼고 맨 아래에 둠 */
  if(e.length)h+='<h2>이번 주말 갈 만한 곳 '+(e.length-eg)+'</h2><p class="hint">'+(S.near?'내 위치에서 가까운 순이에요':S.gu?E(t)+'에서 가까운 순이에요':'운영 요일이 확인된 곳부터 보여드려요')+(eg?' · 이번 주 운영이 끝난 '+eg+'곳은 맨 아래에 있어요':'')+'</p><div class="grid">'+e.slice(0,S.more||12).map(ev).join('')+'</div>'+(e.length>(S.more||12)?'<div class="none" style="padding:0;background:none"><button data-more>더 보기</button></div>':'');
  if(u.length)h+='<h2>미리 신청하세요<button data-cat="signup">전체 보기</button></h2>'+u.slice(0,6).map(su).join('');return h}
